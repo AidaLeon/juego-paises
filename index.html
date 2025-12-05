@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Adivina la Bandera - Premium</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        /* Paleta de colores inspirada en tonos de conocimiento/científicos */
+        :root {
+            --primary-color: #4a00e0; /* Púrpura oscuro */
+            --secondary-color: #8e2de2; /* Púrpura claro */
+            --background-color: #f0f4f8; /* Fondo muy claro */
+            --card-background: #ffffff;
+            --text-color: #333333;
+            --success-color: #4CAF50; /* Verde de éxito */
+            --error-color: #F44336; /* Rojo de error */
+            --highlight-color: #333; /* Color oscuro para el botón seleccionado */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, var(--background-color) 0%, #eef0f3 100%);
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text-color);
+        }
+
+        h5 {
+            font-size: 30px;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        /* Botón principal */
+        #btn-start-again {
+            padding: 12px 25px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(74, 0, 224, 0.4);
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        #btn-start-again:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 0, 224, 0.6);
+        }
+
+        /* Contenedor principal de la tarjeta */
+        #contenedor-datos {
+            margin: 30px auto;
+            padding: 30px;
+            max-width: 650px;
+            background-color: var(--card-background);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid var(--secondary-color); /* Toque de diseño */
+            transition: transform 0.3s ease;
+        }
+
+        #contenedor-datos:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Etiqueta b para resaltar textos dentro del contenedor */
+        #contenedor-datos b {
+            color: var(--secondary-color);
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        /* Imagen de la bandera */
+        #contenedor-datos img {
+            display: block;
+            margin: 25px auto;
+            width: 80%; /* Más grande para mejor visualización */
+            max-width: 400px;
+            height: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            padding: 5px;
+            background-color: white;
+        }
+
+        /* Contenedor de opciones */
+        #options-container {
+            display: flex;
+            flex-wrap: wrap; /* Permitir que los botones se envuelvan en pantallas pequeñas */
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        /* Botones de opción */
+        .option-button {
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 25px; /* Botones estilo píldora */
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.3s ease, transform 0.1s;
+            min-width: 150px;
+        }
+
+        .option-button:hover:not(:disabled) {
+            background-color: var(--secondary-color);
+            transform: scale(1.03);
+        }
+
+        .option-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+            background-color: var(--highlight-color) !important;
+        }
+
+        /* Contenedor de resultado y mensaje */
+        #result-container {
+            margin-top: 30px;
+            min-height: 100px;
+        }
+
+        #result {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .correct {
+            color: var(--success-color);
+        }
+
+        .incorrect {
+            color: var(--error-color);
+        }
+
+        /* Estilos específicos de Sheldon */
+        #sheldon-cooper {
+            margin: 20px auto;
+            text-align: center;
+        }
+
+        #sheldon-cooper img {
+            width: 150px;
+            height: auto;
+            border-radius: 50%; /* Borde circular */
+            border: 4px solid var(--success-color);
+            margin-bottom: 10px;
+            animation: pulse 1s infinite alternate; /* Animación sutil */
+        }
+
+        #sheldon-cooper p {
+            font-style: italic;
+            color: var(--primary-color);
+            font-size: 18px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        /* Animación para la imagen de Sheldon */
+        @keyframes pulse {
+            from {
+                box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7);
+            }
+            to {
+                box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+            }
+        }
+
+        /* ESTILO LLAMATIVO PARA EL CONTADOR */
+        #score-container {
+            margin-top: 40px;
+            padding: 15px 30px;
+            background-color: var(--card-background);
+            border: 3px solid var(--success-color);
+            border-radius: 12px;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        #score-container p {
+            margin: 0;
+            font-size: 1.5em;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        #score-display {
+            font-size: 1.8em;
+            color: var(--success-color);
+            font-weight: 700;
+            margin-left: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+<h5>🧠 El Desafío Geográfico de Sheldon</h5>
+
+<button id="btn-start-again">🏁 Empezar de Nuevo (Reinicia Aciertos)</button>
+
+<div id="contenedor-datos" class="box">
+    <p>¡Bienvenido al juego! Presiona **Empezar de Nuevo** para comenzar.</p>
+</div>
+
+<div id="options-container"></div>
+
+<div id="score-container">
+    <p>Aciertos: <span id="score-display">0</span></p>
+</div>
+
+<div id="result-container">
+    <div id="result"></div>
+    <div id="sheldon-cooper" style="display:none;">
+        <img src="https://m.media-amazon.com/images/I/619vXeUay9L._AC_UF894,1000_QL80_.jpg" alt="Sheldon Cooper Aprobando">
+        <p>Bazinga! Eres bueno, casi tanto como yo.</p>
+    </div>
+</div>
+
+<script>
+    let correctAnswer = "";
+    let allCountries = [];
+    let gameActive = false;
+    let score = 0; // Contador de aciertos
+
+    // --- FUNCIONES DE UTILIDAD ---
+
+    function getRandomInt(min, max) {
+        return Math.floor(Math.random() * (max - min)) + min;
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    // FUNCIÓN PARA OBTENER EL NOMBRE EN ESPAÑOL
+    function getSpanishName(country) {
+        const spaTranslation = country.translations && country.translations.spa && country.translations.spa.common;
+        return spaTranslation || country.name.common;
+    }
+
+    // --- LÓGICA DEL JUEGO ---
+
+    async function loadAllCountries() {
+        try {
+            // Se han añadido 'translations' a los campos solicitados
+            const url = "https://restcountries.com/v3.1/all?fields=name,flags,translations";
+            const response = await fetch(url);
+            const data = await response.json();
+
+            // Asegurar que solo incluimos países con nombre y bandera
+            allCountries = data.filter(country => country.name.common && country.flags.svg);
+
+            if (allCountries.length >= 3) {
+                startGame(false); // No reiniciar el score al cargar por primera vez
+            } else {
+                $("#contenedor-datos").html(`<p style="color: #F44336;">Error: No hay suficientes países válidos para el juego.</p>`);
+            }
+
+        } catch (error) {
+            console.error("Error al cargar los países:", error);
+            $("#contenedor-datos").html(`<p style="color: #F44336;">Error: No se pudieron cargar los datos de los países.</p>`);
+        }
+    }
+
+    /**
+     * Inicia o reinicia un nuevo juego.
+     * @param {boolean} resetScore - Si es verdadero, reinicia el contador de aciertos a cero.
+     */
+    function startGame(resetScore = false) {
+        if (allCountries.length < 3) return;
+
+        // 1. Reiniciar Score si es necesario (solo con el botón principal)
+        if (resetScore) {
+            score = 0;
+            $("#score-display").text(score);
+        }
+
+        // 2. Limpiar y reiniciar estado del juego
+        $("#result").text("");
+        $("#options-container").empty();
+        $("#sheldon-cooper").hide();
+        gameActive = true;
+
+        // 3. Seleccionar 3 países únicos
+        const options = [];
+        const countryIndices = new Set();
+        const totalCountries = allCountries.length;
+
+        while (countryIndices.size < 3) {
+            countryIndices.add(getRandomInt(0, totalCountries));
+        }
+
+        const selectedIndices = Array.from(countryIndices);
+        selectedIndices.forEach(index => {
+            options.push(allCountries[index]);
+        });
+
+        // 4. Definir la respuesta correcta
+        const correctCountry = options[getRandomInt(0, 3)];
+        correctAnswer = getSpanishName(correctCountry);
+        const flagUrl = correctCountry.flags.svg;
+
+        // 5. Renderizar la bandera y la pregunta
+        $("#contenedor-datos").html(`
+                <h5>¿De qué país es esta bandera?</h5>
+                <img src="${flagUrl}" alt="Bandera de ${correctAnswer}">
+            `);
+
+        // 6. Renderizar los botones de opción mezclados
+        shuffleArray(options);
+
+        options.forEach(country => {
+            const countryName = getSpanishName(country);
+            const button = $(`<button class="option-button" data-country="${countryName}">${countryName}</button>`);
+
+            button.on("click", function() {
+                checkAnswer(countryName);
+            });
+
+            $("#options-container").append(button);
+        });
+    }
+
+    function checkAnswer(selectedCountry) {
+        if (!gameActive) return;
+
+        gameActive = false;
+
+        // Deshabilitar todos los botones y cambiar el estilo del seleccionado a oscuro
+        $(".option-button").prop("disabled", true).each(function() {
+            if ($(this).data('country') === selectedCountry) {
+                $(this).css('background-color', '#333');
+            }
+        });
+
+        if (selectedCountry === correctAnswer) {
+            // Acierto: Incrementar contador y mostrar Sheldon
+            score++;
+            $("#score-display").text(score);
+            $("#result").html(`<span class="correct">¡Bazinga! ¡Correcto! La respuesta es **${correctAnswer}** 🎉</span>`);
+            $("#sheldon-cooper").fadeIn(500);
+
+            // Iniciar nuevo juego automáticamente después de acertar (3 segundos)
+            setTimeout(function() {
+                startGame(false); // No reiniciar score
+            }, 3000);
+
+        } else {
+            // Fallo: Mostrar la respuesta correcta y reiniciar
+            $("#result").html(`<span class="incorrect">¡Incorrecto! La respuesta correcta era **${correctAnswer}** 😔</span>`);
+
+            // Resaltar el botón correcto en verde
+            $(`.option-button[data-country='${correctAnswer}']`).css({
+                'background-color': '#4CAF50', // Success color
+                'border': '2px solid #4CAF50'
+            });
+
+            // Lógica de REINICIO AUTOMÁTICO después de un fallo (3 segundos)
+            setTimeout(function() {
+                startGame(false); // No reiniciar score
+            }, 3000);
+        }
+    }
+
+    // --- INICIALIZACIÓN ---
+
+    $(document).ready(function () {
+        // Inicialmente, cargar la lista de países al cargar la página
+        loadAllCountries();
+
+        // Asignar el evento al botón de "Empezar de Nuevo" (REINICIA EL CONTADOR)
+        $("#btn-start-again").on("click", function() {
+            startGame(true); // Reinicia el score al pulsar el botón
+        });
+
+        // Mensaje de carga inicial
+        $("#contenedor-datos").html("<p>Cargando datos de países. Por favor, espera...</p>");
+    });
+</script>
+</body>
+</html>
